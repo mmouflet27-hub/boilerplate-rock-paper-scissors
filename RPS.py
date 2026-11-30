@@ -1,10 +1,30 @@
-# The example function below keeps track of the opponent's history and plays whatever the opponent played two plays ago. It is not a very good player so you will need to change the code to pass the challenge.
-
 def player(prev_play, opponent_history=[]):
-    opponent_history.append(prev_play)
+    counter = {'R': 'P', 'P': 'S', 'S': 'R'}
 
-    guess = "R"
-    if len(opponent_history) > 2:
-        guess = opponent_history[-2]
+    if prev_play:
+        opponent_history.append(prev_play)
 
-    return guess
+    prediction = None
+    history = opponent_history
+    max_length = min(10, len(history) // 2)
+
+    for length in range(max_length, 0, -1):
+        pattern = history[-length:]
+
+        for i in range(len(history) - length - 1, -1, -1):
+            if history[i:i + length] == pattern:
+                prediction = history[i + length]
+                break
+
+        if prediction:
+            break
+
+    if prediction is None:
+        recent = history[-10:]
+        if recent:
+            prediction = max(set(recent), key=recent.count)
+        else:
+            prediction = 'R'
+
+    return counter[prediction]
+    
